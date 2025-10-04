@@ -1,0 +1,5 @@
+[project]
+name = "keto-nutrition"
+version = "0.1.0"
+description = "nutrition domain package (in-repo, split-ready)"
+requires-python = ">=3.11"

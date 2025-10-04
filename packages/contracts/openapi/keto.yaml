@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: Keto Public API
+  version: 1.0.0
+servers:
+  - url: https://api.keto.local/v1
+paths:
+  /users/me:
+    get:
+      operationId: getMe
+      responses:
+        '200':
+          description: current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  email: { type: string }
+  /metrics:
+    get:
+      operationId: listMetrics
+      parameters:
+        - in: query
+          name: user_id
+          schema: { type: string }
+        - in: query
+          name: metric_type
+          schema: { type: string }
+      responses:
+        '200':
+          description: metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetricPoint'
+    post:
+      operationId: upsertMetrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/MetricPoint'
+      responses:
+        '200':
+          description: result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  inserted: { type: integer }
+components:
+  schemas:
+    MetricPoint:
+      type: object
+      required: [user_id, metric_type, ts, value, unit]
+      properties:
+        user_id: { type: string }
+        metric_type: { type: string }
+        ts: { type: string, format: date-time }
+        value: { type: number }
+        unit: { type: string }

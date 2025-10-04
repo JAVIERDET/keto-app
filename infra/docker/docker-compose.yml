@@ -1,0 +1,56 @@
+version: "3.9"
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    container_name: keto_db
+    env_file: ./.env.db.example
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: keto_redis
+    ports: ["6379:6379"]
+
+  s3:
+    image: minio/minio:latest
+    container_name: keto_minio
+    command: server /data --console-address ':9001'
+    environment:
+      - MINIO_ROOT_USER=dev
+      - MINIO_ROOT_PASSWORD=devdevdev
+    ports: ["9000:9000","9001:9001"]
+    volumes:
+      - s3data:/data
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: keto_mailhog
+    ports: ["8025:8025"]
+
+  api:
+    build:
+      context: ../../apps/api
+    container_name: keto_api
+    env_file: .//.env.api.example
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      s3:
+        condition: service_started
+    ports: ["8000:8000"]
+    volumes:
+      - ../../apps/api:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  pgdata:
+  s3data:

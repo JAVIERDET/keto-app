@@ -1,0 +1,5 @@
+[project]
+name = "keto-metrics"
+version = "0.1.0"
+description = "metrics domain package (in-repo, split-ready)"
+requires-python = ">=3.11"
